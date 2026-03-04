@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ball is Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f2f8;
+  --card: #ffffff;
+  --card2: #f7f8fc;
+  --border: rgba(0,0,0,0.07);
+  --shadow: 0 4px 24px rgba(0,0,0,0.10);
+  --shadow-sm: 0 2px 10px rgba(0,0,0,0.07);
+
+  /* Vibrant palette */
+  --orange: #ff6b35;
+  --pink:   #ff3e8e;
+  --purple: #7c3aed;
+  --blue:   #2563eb;
+  --teal:   #0891b2;
+  --green:  #16a34a;
+  --red:    #dc2626;
+  --gold:   #d97706;
+
+  /* Gradients */
+  --grad-main: linear-gradient(135deg, #ff6b35 0%, #ff3e8e 100%);
+  --grad-cool: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+  --grad-teal: linear-gradient(135deg, #0891b2 0%, #16a34a 100%);
+  --grad-gold: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+
+  --text: #111827;
+  --text2: #374151;
+  --muted: #6b7280;
+  --muted2: #9ca3af;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -5%, rgba(255,107,53,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 90% 90%, rgba(124,58,237,0.1) 0%, transparent 50%);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  min-height: 100vh;
+}
+
+.wrap { max-width: 600px; margin: 0 auto; padding: 0 16px 80px; }
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 44px 0 24px;
+}
+
+.logo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--grad-main);
+  border-radius: 50px;
+  padding: 10px 26px;
+  margin-bottom: 6px;
+  box-shadow: 0 8px 32px rgba(255,107,53,0.35);
+}
+.logo-ball { font-size: 1.6rem; line-height: 1; }
+.logo-text {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.logo-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+/* Score row */
+.score-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.sc-pill {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 10px 18px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  min-width: 80px;
+}
+.sc-n { font-size: 1.5rem; font-weight: 900; color: var(--orange); line-height: 1; }
+.sc-l { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 1px; }
+
+/* ── NEW GAME BTN ── */
+.top-bar { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+.new-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--grad-main);
+  color: white; border: none;
+  border-radius: 50px;
+  padding: 13px 30px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem; font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,107,53,0.4);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+.new-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(255,107,53,0.5); }
+.new-btn:active { transform: scale(0.97); }
+.new-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.spin-icon { display: none; animation: spinning 0.8s linear infinite; }
+.new-btn.loading .spin-icon { display: inline; }
+@keyframes spinning { to { transform: rotate(360deg); } }
+
+.round-tag {
+  background: var(--card);
+  border-radius: 50px;
+  padding: 13px 20px;
+  font-size: 0.82rem; font-weight: 800;
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── GAME HEADER CARD ── */
+.game-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.game-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: var(--grad-main);
+}
+.gh-lbl {
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted); margin-bottom: 4px;
+}
+.gh-stat {
+  font-size: 1.6rem; font-weight: 900;
+  background: var(--grad-main);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+}
+.prog-dots { display: flex; gap: 8px; margin-top: 14px; }
+.pdot {
+  flex: 1; height: 8px; border-radius: 8px;
+  background: #e5e7eb;
+  transition: background 0.35s;
+}
+.pdot.active { background: linear-gradient(90deg, var(--orange), var(--pink)); }
+.pdot.done { background: var(--green); }
+
+/* ── CATEGORY CARD ── */
+.cat-card {
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.25s, transform 0.2s;
+  border: 2px solid transparent;
+}
+.cat-card.open {
+  box-shadow: var(--shadow);
+  border-color: var(--orange);
+}
+.cat-card.locked { opacity: 0.65; }
+
+.cat-hdr {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px;
+  cursor: pointer; user-select: none;
+}
+.cat-badge {
+  width: 42px; height: 42px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.cat-info { flex: 1; min-width: 0; }
+.cat-title {
+  font-size: 0.95rem; font-weight: 800;
+  color: var(--text); line-height: 1.3;
+  overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.cat-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 8px; padding: 2px 8px;
+  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; margin-top: 4px;
+}
+.cat-right { text-align: right; flex-shrink: 0; padding-left: 6px; }
+.cpick-name { font-size: 0.88rem; font-weight: 800; color: var(--teal); white-space: nowrap; }
+.cpick-sub { font-size: 0.65rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
+.chevron { font-size: 1rem; color: var(--muted2); transition: transform 0.2s; flex-shrink: 0; }
+.cat-card.open .chevron { transform: rotate(180deg); }
+
+.cat-body {
+  display: none;
+  padding: 0 20px 18px;
+  border-top: 1.5px solid var(--bg);
+}
+.cat-card.open .cat-body { display: block; }
+
+/* Chip colors */
+.chip-team    { background: #dbeafe; color: #1d4ed8; }
+.chip-pos     { background: #ede9fe; color: #6d28d9; }
+.chip-stat    { background: #fef3c7; color: #b45309; }
+.chip-era     { background: #fce7f3; color: #be185d; }
+.chip-draft   { background: #dcfce7; color: #15803d; }
+.chip-misc    { background: #f3f4f6; color: #374151; }
+
+/* Badge backgrounds */
+.bg-team    { background: #dbeafe; }
+.bg-pos     { background: #ede9fe; }
+.bg-stat    { background: #fef3c7; }
+.bg-era     { background: #fce7f3; }
+.bg-draft   { background: #dcfce7; }
+.bg-misc    { background: #f3f4f6; }
+
+/* ── CATEGORY BODY INTERNALS ── */
+.cat-note {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--text2);
+  margin: 12px 0 10px;
+  line-height: 1.55;
+}
+
+.yr-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.yr-lbl { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.yr-sel {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem; font-weight: 700;
+  color: var(--text); outline: none;
+  transition: border-color 0.2s;
+}
+.yr-sel:focus { border-color: var(--orange); }
+
+/* ── SEARCH ── */
+.pi-wrap { position: relative; }
+.pi {
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem; font-weight: 700;
+  color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pi:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(255,107,53,0.12);
+}
+.pi::placeholder { color: var(--muted2); font-weight: 600; }
+
+.acd {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+  z-index: 300; overflow: hidden;
+  max-height: 240px; overflow-y: auto;
+  display: none; border: 1px solid var(--border);
+}
+.acd.open { display: block; }
+.aci {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; cursor: pointer;
+  transition: background 0.12s;
+  border-bottom: 1px solid var(--bg);
+}
+.aci:last-child { border-bottom: none; }
+.aci:hover { background: var(--bg); }
+.ain { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+.aim { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.acm { padding: 14px 16px; font-size: 0.82rem; font-weight: 600; color: var(--muted); text-align: center; }
+
+/* ── VALIDATION ── */
+.vm {
+  font-size: 0.78rem; font-weight: 700;
+  padding: 8px 12px; border-radius: 12px;
+  margin-top: 8px; display: none; line-height: 1.4;
+}
+.vm.err { background: #fef2f2; border: 1.5px solid #fca5a5; color: var(--red); display: block; }
+.vm.ok  { background: #f0fdf4; border: 1.5px solid #86efac; color: var(--green); display: block; }
+
+/* ── LOCK BUTTON ── */
+.lock-btn {
+  width: 100%; margin-top: 12px;
+  background: var(--grad-main);
+  color: white; border: none;
+  border-radius: 16px; padding: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(255,107,53,0.35);
+  transition: opacity 0.2s, transform 0.1s;
+}
+.lock-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+.lock-btn:active { transform: scale(0.98); }
+.lock-btn:disabled { background: #e5e7eb; color: var(--muted2); box-shadow: none; cursor: not-allowed; }
+
+/* ── GENERATING OVERLAY ── */
+.gen-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(240,242,248,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 500;
+  align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+}
+.gen-overlay.show { display: flex; }
+.gen-spin {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--grad-main);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  animation: spinning 0.9s linear infinite;
+  box-shadow: 0 8px 32px rgba(255,107,53,0.4);
+}
+.gen-txt { font-size: 1.4rem; font-weight: 900; color: var(--text); }
+.gen-sub { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+
+/* ── INLINE SPINNER ── */
+.inl-spin {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%; animation: spinning 0.7s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+
+/* ── RESULTS ── */
+.rv-hero {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.rv-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  background: var(--grad-main);
+}
+.rv-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); }
+.rv-score {
+  font-size: 6rem; font-weight: 900; line-height: 0.9;
+  background: var(--grad-main);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 8px 0 4px;
+}
+.rv-sub { font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+.play-again-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--grad-main);
+  color: white; border: none;
+  border-radius: 50px; padding: 12px 28px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.92rem; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,107,53,0.4);
+  margin-top: 16px;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.play-again-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+
+/* Result cards */
+.rc {
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+.rc-hdr {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1.5px solid var(--bg);
+}
+.rc-badge {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.rc-title { flex: 1; font-size: 0.88rem; font-weight: 800; color: var(--text2); }
+.pts-pill {
+  font-size: 1rem; font-weight: 900;
+  border-radius: 50px; padding: 5px 14px;
+}
+.p100 { background: #fef3c7; color: #b45309; }
+.p75  { background: #f3f4f6; color: #374151; }
+.p50  { background: #fff7ed; color: #c2410c; }
+.p25  { background: #eff6ff; color: #1d4ed8; }
+.p10  { background: #f0fdf4; color: #16a34a; }
+.p0   { background: #fef2f2; color: #dc2626; }
+
+.yp {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  background: #fffbf5;
+  border-bottom: 1.5px solid var(--bg);
+  flex-wrap: wrap;
+}
+.yp-lbl { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); flex-shrink: 0; width: 58px; }
+.yp-name { font-size: 0.95rem; font-weight: 900; flex: 1; color: var(--text); }
+.yp-yr { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.yp-val { font-size: 1rem; font-weight: 900; color: var(--orange); margin-left: auto; }
+.yp-rank { font-size: 0.68rem; font-weight: 700; color: var(--muted2); margin-left: 6px; }
+
+.lb-wrap { padding: 4px 18px 14px; }
+.lb-hdr {
+  display: flex; justify-content: space-between;
+  font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted2); padding: 10px 0 6px;
+  border-bottom: 1.5px solid var(--bg); margin-bottom: 4px;
+}
+.lb-r {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--bg);
+}
+.lb-r:last-child { border-bottom: none; }
+.lb-r.you { background: #f0f9ff; margin: 0 -18px; padding: 7px 18px; border-radius: 0; }
+.lb-rk { font-size: 0.75rem; font-weight: 900; width: 18px; flex-shrink: 0; }
+.lb-rk.gold   { color: #d97706; }
+.lb-rk.silver { color: #6b7280; }
+.lb-rk.bronze { color: #b45309; }
+.lb-pname { flex: 1; font-size: 0.88rem; font-weight: 800; color: var(--text); }
+.lb-yr-s { font-size: 0.65rem; font-weight: 700; color: var(--muted2); }
+.lb-sv { font-size: 0.9rem; font-weight: 900; color: var(--text2); }
+.you-badge { background: var(--teal); color: white; font-size: 0.56rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; letter-spacing: 0.06em; }
+.lb-grow { padding: 8px 0 2px; font-size: 0.72rem; font-weight: 600; color: var(--muted2); }
+.lb-empty { font-size: 0.78rem; font-weight: 600; color: var(--muted2); padding: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="gen-overlay" id="genOverlay">
+  <div class="gen-spin">🏀</div>
+  <div class="gen-txt">Building Round</div>
+  <div class="gen-sub" id="genSub">Shuffling categories…</div>
+</div>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-pill">
+    <div class="logo-ball">🏀</div>
+    <div class="logo-text">Ball is Life</div>
+  </div>
+  <div class="logo-sub">NBA · Pick the best player per category</div>
+  <div class="score-row">
+    <div class="sc-pill"><div class="sc-n" id="dTotal">0</div><div class="sc-l">Total</div></div>
+    <div class="sc-pill"><div class="sc-n" id="dGames">0</div><div class="sc-l">Games</div></div>
+    <div class="sc-pill" style="min-width:90px"><div class="sc-n" id="dBest">—</div><div class="sc-l">Best</div></div>
+  </div>
+</header>
+
+<div class="top-bar">
+  <button class="new-btn" id="newBtn" onclick="newGame()">
+    <span class="spin-icon">↻</span>
+    <span>🎲 New Game</span>
+  </button>
+  <div class="round-tag" id="roundTag">Round 1</div>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen">
+  <div class="game-card">
+    <div class="gh-lbl">🎯 Hunting for most</div>
+    <div class="gh-stat" id="targetDisp">Rebounds Per Game</div>
+    <div class="prog-dots" id="progDots"></div>
+  </div>
+  <div id="catStack"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="revealScreen" style="display:none">
+  <div class="rv-hero">
+    <div class="rv-title">Round Complete</div>
+    <div class="rv-score" id="rvScore">0</div>
+    <div class="rv-sub">OUT OF 500 POINTS</div>
+    <button class="play-again-btn" onclick="newGame()">🎲 Play Again</button>
+  </div>
+  <div id="resultStack"></div>
+</div>
+
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PLAYER DATABASE  (150+ NBA players, all eras)
+// { id, name, pos, teams[], drafted, intl, country }
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const PLAYERS = [
+  // Legends
+  {id:1,  name:"Michael Jordan",    pos:"SG", teams:["CHI","WAS"], drafted:1984, intl:false},
+  {id:2,  name:"Magic Johnson",     pos:"PG", teams:["LAL"], drafted:1979, intl:false},
+  {id:3,  name:"Larry Bird",        pos:"SF", teams:["BOS"], drafted:1978, intl:false},
+  {id:4,  name:"Kareem Abdul-Jabbar",pos:"C", teams:["MIL","LAL"], drafted:1969, intl:false},
+  {id:5,  name:"Charles Barkley",   pos:"PF", teams:["PHI","PHX","HOU"], drafted:1984, intl:false},
+  {id:6,  name:"Isiah Thomas",      pos:"PG", teams:["DET"], drafted:1981, intl:false},
+  {id:7,  name:"Patrick Ewing",     pos:"C",  teams:["NYK","SEA","ORL","ATL"], drafted:1985, intl:false},
+  {id:8,  name:"Clyde Drexler",     pos:"SG", teams:["POR","HOU"], drafted:1983, intl:false},
+  {id:9,  name:"John Stockton",     pos:"PG", teams:["UTA"], drafted:1984, intl:false},
+  {id:10, name:"Karl Malone",       pos:"PF", teams:["UTA","LAL"], drafted:1985, intl:false},
+  {id:11, name:"Dominique Wilkins", pos:"SF", teams:["ATL","LAC","BOS","SAS","ORL","NJN"], drafted:1982, intl:false},
+  {id:12, name:"Gary Payton",       pos:"PG", teams:["SEA","MIL","LAL","BOS","MIA"], drafted:1990, intl:false},
+  {id:13, name:"Reggie Miller",     pos:"SG", teams:["IND"], drafted:1987, intl:false},
+  {id:14, name:"Scottie Pippen",    pos:"SF", teams:["CHI","HOU","POR"], drafted:1987, intl:false},
+  {id:15, name:"Dennis Rodman",     pos:"PF", teams:["DET","SAS","CHI","LAL","DAL"], drafted:1986, intl:false},
+  // 2000s Stars
+  {id:16, name:"Shaquille O'Neal",  pos:"C",  teams:["ORL","LAL","MIA","PHX","CLE","BOS"], drafted:1992, intl:false},
+  {id:17, name:"Kobe Bryant",       pos:"SG", teams:["LAL"], drafted:1996, intl:false},
+  {id:18, name:"Tim Duncan",        pos:"PF", teams:["SAS"], drafted:1997, intl:false},
+  {id:19, name:"Allen Iverson",     pos:"PG", teams:["PHI","DEN","DET","MEM"], drafted:1996, intl:false},
+  {id:20, name:"Kevin Garnett",     pos:"PF", teams:["MIN","BOS","BKN"], drafted:1995, intl:false},
+  {id:21, name:"Dirk Nowitzki",     pos:"PF", teams:["DAL"], drafted:1998, intl:true,  country:"Germany"},
+  {id:22, name:"Steve Nash",        pos:"PG", teams:["PHX","DAL","LAL"], drafted:1996, intl:true,  country:"Canada"},
+  {id:23, name:"Dwyane Wade",       pos:"SG", teams:["MIA","CHI","CLE"], drafted:2003, intl:false},
+  {id:24, name:"Paul Pierce",       pos:"SF", teams:["BOS","BKN","WAS","LAC","MEM"], drafted:1998, intl:false},
+  {id:25, name:"Ray Allen",         pos:"SG", teams:["MIL","SEA","BOS","MIA"], drafted:1996, intl:false},
+  {id:26, name:"Vince Carter",      pos:"SG", teams:["TOR","NJN","ORL","PHX","DAL","OKC","PHI","ATL","SAC","MEM"], drafted:1998, intl:false},
+  {id:27, name:"Tracy McGrady",     pos:"SF", teams:["TOR","ORL","HOU","NYK","DET","ATL","SAS"], drafted:1997, intl:false},
+  {id:28, name:"Gilbert Arenas",    pos:"PG", teams:["GSW","WAS","ORL","MEM"], drafted:2001, intl:false},
+  {id:29, name:"Chris Bosh",        pos:"PF", teams:["TOR","MIA"], drafted:2003, intl:false},
+  {id:30, name:"Dwight Howard",     pos:"C",  teams:["ORL","LAL","HOU","ATL","CHC","WAS","PHI","MEM"], drafted:2004, intl:false},
+  {id:31, name:"Tony Parker",       pos:"PG", teams:["SAS","CHA"], drafted:2001, intl:true,  country:"France"},
+  {id:32, name:"Manu Ginobili",     pos:"SG", teams:["SAS"], drafted:1999, intl:true,  country:"Argentina"},
+  {id:33, name:"Pau Gasol",         pos:"PF", teams:["MEM","LAL","CHI","SAS","MIL","POR"], drafted:2001, intl:true,  country:"Spain"},
+  {id:34, name:"Amar'e Stoudemire", pos:"PF", teams:["PHX","NYK","DAL","MIA"], drafted:2002, intl:false},
+  {id:35, name:"Yao Ming",          pos:"C",  teams:["HOU"], drafted:2002, intl:true,  country:"China"},
+  {id:36, name:"Jason Kidd",        pos:"PG", teams:["DAL","PHX","NJN","NYK"], drafted:1994, intl:false},
+  {id:37, name:"Ron Artest",        pos:"SF", teams:["CHI","IND","SAC","HOU","LAL","NYK"], drafted:1999, intl:false},
+  // Modern Era
+  {id:38, name:"LeBron James",      pos:"SF", teams:["CLE","MIA","LAL"], drafted:2003, intl:false},
+  {id:39, name:"Stephen Curry",     pos:"PG", teams:["GSW"], drafted:2009, intl:false},
+  {id:40, name:"Kevin Durant",      pos:"SF", teams:["OKC","GSW","BKN","PHX"], drafted:2007, intl:false},
+  {id:41, name:"James Harden",      pos:"SG", teams:["OKC","HOU","BKN","PHI","LAC"], drafted:2009, intl:false},
+  {id:42, name:"Giannis Antetokounmpo",pos:"PF",teams:["MIL"], drafted:2013, intl:true, country:"Greece"},
+  {id:43, name:"Nikola Jokic",      pos:"C",  teams:["DEN"], drafted:2014, intl:true,  country:"Serbia"},
+  {id:44, name:"Kawhi Leonard",     pos:"SF", teams:["SAS","TOR","LAC"], drafted:2011, intl:false},
+  {id:45, name:"Chris Paul",        pos:"PG", teams:["NOH","LAC","HOU","OKC","PHX","SAS","WAS","GSW"], drafted:2005, intl:false},
+  {id:46, name:"Russell Westbrook", pos:"PG", teams:["OKC","HOU","WAS","LAL","LAC","UTA","DEN"], drafted:2008, intl:false},
+  {id:47, name:"Anthony Davis",     pos:"PF", teams:["NOP","LAL"], drafted:2012, intl:false},
+  {id:48, name:"Joel Embiid",       pos:"C",  teams:["PHI"], drafted:2014, intl:true,  country:"Cameroon"},
+  {id:49, name:"Luka Doncic",       pos:"PG", teams:["DAL"], drafted:2018, intl:true,  country:"Slovenia"},
+  {id:50, name:"Damian Lillard",    pos:"PG", teams:["POR","MIL"], drafted:2012, intl:false},
+  {id:51, name:"Kyrie Irving",      pos:"PG", teams:["CLE","BOS","BKN","DAL"], drafted:2011, intl:false},
+  {id:52, name:"Paul George",       pos:"SF", teams:["IND","OKC","LAC","PHI"], drafted:2010, intl:false},
+  {id:53, name:"Draymond Green",    pos:"PF", teams:["GSW"], drafted:2012, intl:false},
+  {id:54, name:"Klay Thompson",     pos:"SG", teams:["GSW","DAL"], drafted:2011, intl:false},
+  {id:55, name:"Blake Griffin",     pos:"PF", teams:["LAC","DET","BKN","BOS"], drafted:2009, intl:false},
+  {id:56, name:"Karl-Anthony Towns",pos:"C",  teams:["MIN","NYK"], drafted:2015, intl:true,  country:"Dominican Republic"},
+  {id:57, name:"Devin Booker",      pos:"SG", teams:["PHX"], drafted:2015, intl:false},
+  {id:58, name:"Trae Young",        pos:"PG", teams:["ATL"], drafted:2018, intl:false},
+  {id:59, name:"Zion Williamson",   pos:"PF", teams:["NOP"], drafted:2019, intl:false},
+  {id:60, name:"Ja Morant",         pos:"PG", teams:["MEM"], drafted:2019, intl:false},
+  {id:61, name:"Jayson Tatum",      pos:"SF", teams:["BOS"], drafted:2017, intl:false},
+  {id:62, name:"Jaylen Brown",      pos:"SG", teams:["BOS"], drafted:2016, intl:false},
+  {id:63, name:"Donovan Mitchell",  pos:"SG", teams:["UTA","CLE"], drafted:2017, intl:false},
+  {id:64, name:"Bam Adebayo",       pos:"C",  teams:["MIA"], drafted:2017, intl:false},
+  {id:65, name:"Rudy Gobert",       pos:"C",  teams:["UTA","MIN"], drafted:2013, intl:true,  country:"France"},
+  {id:66, name:"Victor Wembanyama", pos:"C",  teams:["SAS"], drafted:2023, intl:true,  country:"France"},
+  {id:67, name:"Shai Gilgeous-Alexander",pos:"PG",teams:["LAC","OKC"], drafted:2018, intl:true, country:"Canada"},
+  {id:68, name:"De'Aaron Fox",      pos:"PG", teams:["SAC"], drafted:2017, intl:false},
+  {id:69, name:"Tyrese Haliburton", pos:"PG", teams:["SAC","IND"], drafted:2020, intl:false},
+  {id:70, name:"Paolo Banchero",    pos:"PF", teams:["ORL"], drafted:2022, intl:false},
+  {id:71, name:"Cade Cunningham",   pos:"PG", teams:["DET"], drafted:2021, intl:false},
+  {id:72, name:"Evan Mobley",       pos:"C",  teams:["CLE"], drafted:2021, intl:false},
+  {id:73, name:"Josh Giddey",       pos:"PG", teams:["OKC","CHI"], drafted:2021, intl:true,  country:"Australia"},
+  {id:74, name:"Franz Wagner",      pos:"SF", teams:["ORL"], drafted:2021, intl:true,  country:"Germany"},
+  {id:75, name:"Scottie Barnes",    pos:"PF", teams:["TOR"], drafted:2021, intl:false},
+  {id:76, name:"Jalen Green",       pos:"SG", teams:["HOU"], drafted:2021, intl:false},
+  {id:77, name:"Alperen Sengun",    pos:"C",  teams:["HOU"], drafted:2021, intl:true,  country:"Turkey"},
+  {id:78, name:"Anthony Edwards",   pos:"SG", teams:["MIN"], drafted:2020, intl:false},
+  {id:79, name:"LaMelo Ball",       pos:"PG", teams:["CHA"], drafted:2020, intl:false},
+  {id:80, name:"Darius Garland",    pos:"PG", teams:["CLE"], drafted:2019, intl:false},
+  // More legends / role players for variety
+  {id:81, name:"Allen Houston",     pos:"SG", teams:["DET","NYK"], drafted:1993, intl:false},
+  {id:82, name:"Alonzo Mourning",   pos:"C",  teams:["CHA","MIA","NJN"], drafted:1992, intl:false},
+  {id:83, name:"David Robinson",    pos:"C",  teams:["SAS"], drafted:1987, intl:false},
+  {id:84, name:"Hakeem Olajuwon",   pos:"C",  teams:["HOU","TOR"], drafted:1984, intl:true,  country:"Nigeria"},
+  {id:85, name:"Moses Malone",      pos:"C",  teams:["PHI","WAS","ATL","MIL","HOU"], drafted:1974, intl:false},
+  {id:86, name:"Elvin Hayes",       pos:"PF", teams:["HOU","WAS"], drafted:1968, intl:false},
+  {id:87, name:"Walt Frazier",      pos:"PG", teams:["NYK","CLE"], drafted:1967, intl:false},
+  {id:88, name:"Willis Reed",       pos:"C",  teams:["NYK"], drafted:1964, intl:false},
+  {id:89, name:"Bob Pettit",        pos:"PF", teams:["STL"], drafted:1954, intl:false},
+  {id:90, name:"Elgin Baylor",      pos:"SF", teams:["LAL"], drafted:1958, intl:false},
+  {id:91, name:"Bob Cousy",         pos:"PG", teams:["BOS","CIN"], drafted:1950, intl:false},
+  {id:92, name:"Bill Russell",      pos:"C",  teams:["BOS"], drafted:1956, intl:false},
+  {id:93, name:"Wilt Chamberlain",  pos:"C",  teams:["PHW","SFW","PHI","LAL"], drafted:1959, intl:false},
+  {id:94, name:"Jerry West",        pos:"PG", teams:["LAL"], drafted:1960, intl:false},
+  {id:95, name:"Oscar Robertson",   pos:"PG", teams:["CIN","MIL"], drafted:1960, intl:false},
+  {id:96, name:"Julius Erving",     pos:"SF", teams:["PHI","ATL"], drafted:1972, intl:false},
+  {id:97, name:"Bob McAdoo",        pos:"C",  teams:["BUF","NYK","BOS","DET","LAL","PHI","MIA"], drafted:1972, intl:false},
+  {id:98, name:"Pete Maravich",     pos:"PG", teams:["ATL","NOP","UTA","BOS"], drafted:1970, intl:false},
+  {id:99, name:"George Gervin",     pos:"SG", teams:["SAS","CHI"], drafted:1974, intl:false},
+  {id:100,name:"Tiny Archibald",    pos:"PG", teams:["CIN","KCO","NJN","BOS","MIL"], drafted:1970, intl:false},
+  // More recent
+  {id:101,name:"Carmelo Anthony",   pos:"SF", teams:["DEN","NYK","OKC","HOU","POR","LAL","LAC","MIA"], drafted:2003, intl:false},
+  {id:102,name:"Dwyane Wade",       pos:"SG", teams:["MIA","CLE","CHI"], drafted:2003, intl:false},
+  {id:103,name:"Ben Wallace",       pos:"C",  teams:["WAS","ORL","DET","CHI","CLE"], drafted:0,    intl:false},
+  {id:104,name:"Ron Artest",        pos:"SF", teams:["CHI","IND","SAC","HOU","LAL","NYK"], drafted:1999, intl:false},
+  {id:105,name:"Shane Battier",     pos:"SF", teams:["MEM","HOU","MIA"], drafted:2001, intl:false},
+  {id:106,name:"Rajon Rondo",       pos:"PG", teams:["BOS","DAL","SAC","CHI","NOP","LAL","ATL","LAC","CLE","MEM"], drafted:2006, intl:false},
+  {id:107,name:"Marc Gasol",        pos:"C",  teams:["MEM","TOR","LAL"], drafted:2007, intl:true, country:"Spain"},
+  {id:108,name:"Luol Deng",         pos:"SF", teams:["CHI","CLE","MIA","LAL","MIN"], drafted:2004, intl:true, country:"Sudan"},
+  {id:109,name:"Brook Lopez",       pos:"C",  teams:["NJN","LAL","WAS","MIL"], drafted:2008, intl:false},
+  {id:110,name:"Kevin Love",        pos:"PF", teams:["MIN","CLE","MIA"], drafted:2008, intl:false},
+  {id:111,name:"Paul Millsap",      pos:"PF", teams:["UTA","ATL","DEN","PHI"], drafted:2006, intl:false},
+  {id:112,name:"LaMarcus Aldridge", pos:"PF", teams:["POR","SAS","NYK","BKN","LAL"], drafted:2006, intl:false},
+  {id:113,name:"Chris Webber",      pos:"PF", teams:["GSW","WAS","SAC","PHI","DET","ORL"], drafted:1993, intl:false},
+  {id:114,name:"Grant Hill",        pos:"SF", teams:["DET","ORL","PHX","LAC"], drafted:1994, intl:false},
+  {id:115,name:"Penny Hardaway",    pos:"PG", teams:["ORL","PHX","NYK","MIA"], drafted:1993, intl:false},
+  {id:116,name:"Shawn Kemp",        pos:"PF", teams:["SEA","CLE","POR","ORL","SAC","IND"], drafted:1989, intl:false},
+  {id:117,name:"Glenn Robinson",    pos:"SF", teams:["MIL","ATL","PHI","IND","SAC"], drafted:1994, intl:false},
+  {id:118,name:"Mitch Richmond",    pos:"SG", teams:["GSW","SAC","WAS","LAL","NYK"], drafted:1988, intl:false},
+  {id:119,name:"Detlef Schrempf",   pos:"PF", teams:["DAL","IND","SEA","POR"], drafted:1985, intl:true, country:"Germany"},
+  {id:120,name:"Toni Kukoc",        pos:"SF", teams:["CHI","PHI","ATL","MIL"], drafted:1990, intl:true, country:"Croatia"},
+  {id:121,name:"Drazen Petrovic",   pos:"SG", teams:["POR","NJN"], drafted:1989, intl:true, country:"Croatia"},
+  {id:122,name:"Arvydas Sabonis",   pos:"C",  teams:["POR"], drafted:1986, intl:true, country:"Lithuania"},
+  {id:123,name:"Sarunas Marciulionis",pos:"SG",teams:["GSW","SEA","SAC","DEN"], drafted:1987, intl:true, country:"Lithuania"},
+  {id:124,name:"Vlade Divac",       pos:"C",  teams:["LAL","CHA","SAC","NOP"], drafted:1989, intl:true, country:"Serbia"},
+  {id:125,name:"Peja Stojakovic",   pos:"SF", teams:["SAC","IND","NOP","TOR","DAL"], drafted:1996, intl:true, country:"Serbia"},
+  {id:126,name:"Hedo Turkoglu",     pos:"SF", teams:["SAS","ORL","SAC","TOR","PHX","HOU"], drafted:2000, intl:true, country:"Turkey"},
+  {id:127,name:"Nene Hilario",      pos:"PF", teams:["NYK","DEN","WAS","HOU","PHX","SAC"], drafted:2002, intl:true, country:"Brazil"},
+  {id:128,name:"Leandro Barbosa",   pos:"PG", teams:["PHX","IND","TOR","GSW","CLE","BKN"], drafted:2003, intl:true, country:"Brazil"},
+  {id:129,name:"Anderson Varejao",  pos:"C",  teams:["CLE","OKC"], drafted:2004, intl:true, country:"Brazil"},
+  {id:130,name:"Marcelo Huertas",   pos:"PG", teams:["LAL","TOR"], drafted:0,    intl:true, country:"Brazil"},
+  {id:131,name:"Thiago Splitter",   pos:"C",  teams:["SAS","ATL","SAC"], drafted:2002, intl:true, country:"Brazil"},
+  {id:132,name:"Gilbert Arenas",    pos:"PG", teams:["GSW","WAS","ORL","MEM"], drafted:2001, intl:false},
+  {id:133,name:"Chauncey Billups",  pos:"PG", teams:["BOS","TOR","DEN","MIN","DET","NYK","LAC"], drafted:1997, intl:false},
+  {id:134,name:"Richard Hamilton",  pos:"SG", teams:["WAS","DET","CHI"], drafted:1999, intl:false},
+  {id:135,name:"Rasheed Wallace",   pos:"PF", teams:["WAS","POR","ATL","DET","BOS","NYK"], drafted:1995, intl:false},
+  {id:136,name:"Derek Fisher",      pos:"PG", teams:["LAL","GSW","UTA","OKC","HOU"], drafted:1996, intl:false},
+  {id:137,name:"Rick Barry",        pos:"SF", teams:["SFW","GSW","HOU"], drafted:1965, intl:false},
+  {id:138,name:"Dave Cowens",       pos:"C",  teams:["BOS","MIL"], drafted:1970, intl:false},
+  {id:139,name:"Gus Williams",      pos:"PG", teams:["GSW","SEA","WAS","ATL"], drafted:1975, intl:false},
+  {id:140,name:"World B. Free",     pos:"SG", teams:["PHI","SDC","GSW","CLE","HOU","PHX"], drafted:1975, intl:false},
+  {id:141,name:"Jamal Murray",      pos:"PG", teams:["DEN"], drafted:2016, intl:true,  country:"Canada"},
+  {id:142,name:"RJ Barrett",        pos:"SG", teams:["NYK","TOR"], drafted:2019, intl:true,  country:"Canada"},
+  {id:143,name:"Dillon Brooks",     pos:"SF", teams:["MEM","HOU"], drafted:2017, intl:true,  country:"Canada"},
+  {id:144,name:"Luguentz Dort",     pos:"SG", teams:["OKC"], drafted:0,    intl:true,  country:"Canada"},
+  {id:145,name:"Myles Turner",      pos:"C",  teams:["IND"], drafted:2015, intl:false},
+  {id:146,name:"Domantas Sabonis",  pos:"C",  teams:["OKC","IND","SAC"], drafted:2016, intl:true, country:"Lithuania"},
+  {id:147,name:"Kristaps Porzingis",pos:"C",  teams:["NYK","DAL","WAS","BOS"], drafted:2015, intl:true, country:"Latvia"},
+  {id:148,name:"Nikola Vucevic",    pos:"C",  teams:["PHI","ORL","CHI"], drafted:2011, intl:true, country:"Montenegro"},
+  {id:149,name:"Andrew Wiggins",    pos:"SF", teams:["MIN","GSW"], drafted:2014, intl:true, country:"Canada"},
+  {id:150,name:"Bennedict Mathurin",pos:"SG", teams:["IND"], drafted:2022, intl:true, country:"Canada"},
+];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SEASON STATS DATABASE  (key players, multiple seasons)
+// player_id -> array of { yr, tm, pts, reb, ast, stl, blk, fg_pct, fg3_pct, ft_pct, min }
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const STATS = {
+  1:  [{yr:1987,tm:"CHI",pts:37.1,reb:5.2,ast:4.6,stl:2.9,blk:1.5,fg_pct:.482,fg3_pct:.182,ft_pct:.857,min:40.0},
+       {yr:1988,tm:"CHI",pts:35.0,reb:5.5,ast:5.9,stl:3.2,blk:1.6,fg_pct:.535,fg3_pct:.132,ft_pct:.841,min:40.4},
+       {yr:1992,tm:"CHI",pts:30.1,reb:6.4,ast:6.1,stl:2.3,blk:0.9,fg_pct:.519,fg3_pct:.270,ft_pct:.832,min:38.8},
+       {yr:1996,tm:"CHI",pts:30.4,reb:6.6,ast:4.3,stl:2.2,blk:0.5,fg_pct:.495,fg3_pct:.427,ft_pct:.834,min:37.7}],
+  2:  [{yr:1984,tm:"LAL",pts:17.6,reb:7.3,ast:13.1,stl:2.2,blk:0.5,fg_pct:.561,fg3_pct:.050,ft_pct:.810,min:37.0},
+       {yr:1987,tm:"LAL",pts:23.9,reb:6.3,ast:12.2,stl:1.7,blk:0.5,fg_pct:.522,fg3_pct:.202,ft_pct:.848,min:36.7}],
+  3:  [{yr:1985,tm:"BOS",pts:28.7,reb:10.5,ast:6.6,stl:1.6,blk:0.9,fg_pct:.522,fg3_pct:.427,ft_pct:.882,min:39.4},
+       {yr:1988,tm:"BOS",pts:29.9,reb:9.3,ast:6.1,stl:1.6,blk:0.8,fg_pct:.527,fg3_pct:.414,ft_pct:.916,min:39.1}],
+  16: [{yr:2000,tm:"LAL",pts:29.7,reb:13.6,ast:3.8,stl:0.5,blk:3.0,fg_pct:.574,fg3_pct:.000,ft_pct:.524,min:40.0},
+       {yr:2002,tm:"LAL",pts:27.2,reb:10.7,ast:3.1,stl:0.6,blk:2.0,fg_pct:.574,fg3_pct:.000,ft_pct:.627,min:36.0},
+       {yr:2006,tm:"MIA",pts:20.0,reb:9.2,ast:1.7,stl:0.4,blk:1.8,fg_pct:.600,fg3_pct:.000,ft_pct:.469,min:32.7}],
+  17: [{yr:2003,tm:"LAL",pts:30.0,reb:6.9,ast:5.9,stl:2.2,blk:0.5,fg_pct:.451,fg3_pct:.383,ft_pct:.843,min:41.5},
+       {yr:2006,tm:"LAL",pts:35.4,reb:5.3,ast:4.5,stl:1.8,blk:0.4,fg_pct:.450,fg3_pct:.347,ft_pct:.850,min:41.0},
+       {yr:2010,tm:"LAL",pts:27.0,reb:5.4,ast:5.0,stl:1.4,blk:0.3,fg_pct:.456,fg3_pct:.329,ft_pct:.811,min:38.9}],
+  18: [{yr:2000,tm:"SAS",pts:23.2,reb:12.4,ast:3.2,stl:0.8,blk:2.2,fg_pct:.490,fg3_pct:.000,ft_pct:.761,min:38.9},
+       {yr:2003,tm:"SAS",pts:23.3,reb:12.9,ast:3.9,stl:0.7,blk:2.9,fg_pct:.513,fg3_pct:.000,ft_pct:.710,min:39.3},
+       {yr:2005,tm:"SAS",pts:20.3,reb:11.1,ast:2.7,stl:0.6,blk:2.6,fg_pct:.497,fg3_pct:.000,ft_pct:.699,min:33.5}],
+  19: [{yr:2001,tm:"PHI",pts:31.1,reb:3.8,ast:4.6,stl:2.5,blk:0.3,fg_pct:.420,fg3_pct:.310,ft_pct:.814,min:43.7},
+       {yr:2005,tm:"PHI",pts:30.7,reb:4.0,ast:7.9,stl:2.4,blk:0.2,fg_pct:.420,fg3_pct:.235,ft_pct:.814,min:41.0}],
+  20: [{yr:2004,tm:"MIN",pts:24.2,reb:13.9,ast:5.0,stl:1.5,blk:2.2,fg_pct:.499,fg3_pct:.000,ft_pct:.791,min:39.4},
+       {yr:2008,tm:"BOS",pts:18.8,reb:9.2,ast:3.4,stl:1.3,blk:1.3,fg_pct:.539,fg3_pct:.133,ft_pct:.794,min:32.7}],
+  21: [{yr:2007,tm:"DAL",pts:24.6,reb:8.9,ast:3.4,stl:0.7,blk:0.8,fg_pct:.502,fg3_pct:.416,ft_pct:.904,min:37.1},
+       {yr:2011,tm:"DAL",pts:23.0,reb:7.0,ast:2.6,stl:0.6,blk:0.6,fg_pct:.508,fg3_pct:.393,ft_pct:.890,min:33.5}],
+  38: [{yr:2010,tm:"CLE",pts:29.7,reb:7.3,ast:8.6,stl:1.6,blk:1.0,fg_pct:.503,fg3_pct:.333,ft_pct:.767,min:39.0},
+       {yr:2013,tm:"MIA",pts:26.8,reb:8.0,ast:7.3,stl:1.7,blk:0.9,fg_pct:.565,fg3_pct:.406,ft_pct:.753,min:37.9},
+       {yr:2018,tm:"CLE",pts:27.5,reb:8.6,ast:9.1,stl:1.4,blk:0.9,fg_pct:.542,fg3_pct:.367,ft_pct:.731,min:36.9},
+       {yr:2020,tm:"LAL",pts:25.0,reb:7.7,ast:7.8,stl:1.1,blk:0.5,fg_pct:.493,fg3_pct:.365,ft_pct:.693,min:35.9},
+       {yr:2023,tm:"LAL",pts:28.9,reb:8.3,ast:6.8,stl:0.9,blk:0.6,fg_pct:.500,fg3_pct:.321,ft_pct:.768,min:35.5}],
+  39: [{yr:2015,tm:"GSW",pts:23.8,reb:4.3,ast:7.7,stl:2.0,blk:0.2,fg_pct:.487,fg3_pct:.443,ft_pct:.914,min:32.7},
+       {yr:2016,tm:"GSW",pts:30.1,reb:5.4,ast:6.7,stl:2.1,blk:0.2,fg_pct:.504,fg3_pct:.454,ft_pct:.908,min:34.2},
+       {yr:2022,tm:"GSW",pts:32.0,reb:5.5,ast:5.8,stl:1.4,blk:0.1,fg_pct:.482,fg3_pct:.421,ft_pct:.920,min:34.5}],
+  40: [{yr:2014,tm:"OKC",pts:32.0,reb:7.4,ast:5.5,stl:1.3,blk:0.7,fg_pct:.503,fg3_pct:.391,ft_pct:.873,min:38.5},
+       {yr:2017,tm:"GSW",pts:25.1,reb:8.3,ast:4.8,stl:1.1,blk:1.6,fg_pct:.537,fg3_pct:.375,ft_pct:.875,min:33.4},
+       {yr:2022,tm:"BKN",pts:29.9,reb:7.4,ast:6.4,stl:0.9,blk:1.5,fg_pct:.513,fg3_pct:.384,ft_pct:.909,min:37.2}],
+  41: [{yr:2015,tm:"HOU",pts:27.4,reb:5.7,ast:7.0,stl:1.7,blk:0.5,fg_pct:.440,fg3_pct:.374,ft_pct:.865,min:36.8},
+       {yr:2019,tm:"HOU",pts:36.1,reb:6.6,ast:7.5,stl:2.0,blk:0.7,fg_pct:.442,fg3_pct:.368,ft_pct:.867,min:36.8}],
+  42: [{yr:2019,tm:"MIL",pts:27.7,reb:12.5,ast:5.9,stl:1.3,blk:1.5,fg_pct:.578,fg3_pct:.257,ft_pct:.729,min:32.8},
+       {yr:2020,tm:"MIL",pts:29.5,reb:13.7,ast:5.6,stl:1.0,blk:1.0,fg_pct:.553,fg3_pct:.304,ft_pct:.633,min:30.4},
+       {yr:2022,tm:"MIL",pts:29.9,reb:11.6,ast:5.8,stl:0.9,blk:1.4,fg_pct:.553,fg3_pct:.290,ft_pct:.720,min:32.4}],
+  43: [{yr:2021,tm:"DEN",pts:26.4,reb:10.8,ast:8.3,stl:1.3,blk:0.7,fg_pct:.566,fg3_pct:.389,ft_pct:.868,min:34.7},
+       {yr:2022,tm:"DEN",pts:27.1,reb:13.8,ast:7.9,stl:1.5,blk:0.9,fg_pct:.578,fg3_pct:.338,ft_pct:.810,min:33.9},
+       {yr:2024,tm:"DEN",pts:26.4,reb:12.4,ast:9.0,stl:1.4,blk:0.9,fg_pct:.583,fg3_pct:.359,ft_pct:.818,min:34.8}],
+  44: [{yr:2017,tm:"SAS",pts:25.5,reb:5.8,ast:3.5,stl:1.8,blk:0.7,fg_pct:.481,fg3_pct:.380,ft_pct:.880,min:33.4},
+       {yr:2019,tm:"TOR",pts:26.6,reb:7.3,ast:3.3,stl:1.8,blk:0.4,fg_pct:.496,fg3_pct:.371,ft_pct:.887,min:34.0},
+       {yr:2022,tm:"LAC",pts:24.0,reb:6.5,ast:3.9,stl:1.4,blk:0.4,fg_pct:.521,fg3_pct:.440,ft_pct:.888,min:35.6}],
+  45: [{yr:2008,tm:"NOH",pts:22.8,reb:5.5,ast:11.0,stl:2.8,blk:0.1,fg_pct:.471,fg3_pct:.371,ft_pct:.841,min:38.5},
+       {yr:2013,tm:"LAC",pts:16.9,reb:3.7,ast:9.7,stl:2.4,blk:0.1,fg_pct:.499,fg3_pct:.323,ft_pct:.861,min:35.2},
+       {yr:2021,tm:"PHX",pts:16.4,reb:4.5,ast:8.9,stl:1.4,blk:0.3,fg_pct:.493,fg3_pct:.394,ft_pct:.793,min:31.4}],
+  46: [{yr:2015,tm:"OKC",pts:28.1,reb:7.3,ast:8.6,stl:2.1,blk:0.3,fg_pct:.438,fg3_pct:.293,ft_pct:.839,min:34.4},
+       {yr:2017,tm:"OKC",pts:31.6,reb:10.7,ast:10.4,stl:1.6,blk:0.4,fg_pct:.425,fg3_pct:.343,ft_pct:.845,min:34.6},
+       {yr:2019,tm:"OKC",pts:22.9,reb:11.1,ast:10.7,stl:1.9,blk:0.4,fg_pct:.428,fg3_pct:.290,ft_pct:.643,min:36.0}],
+  47: [{yr:2018,tm:"NOP",pts:28.1,reb:11.1,ast:2.3,stl:1.5,blk:2.6,fg_pct:.534,fg3_pct:.340,ft_pct:.820,min:36.4},
+       {yr:2020,tm:"LAL",pts:26.1,reb:9.3,ast:3.2,stl:1.5,blk:2.3,fg_pct:.509,fg3_pct:.330,ft_pct:.846,min:34.7}],
+  48: [{yr:2021,tm:"PHI",pts:28.5,reb:10.6,ast:2.9,stl:1.0,blk:1.4,fg_pct:.513,fg3_pct:.377,ft_pct:.857,min:31.4},
+       {yr:2023,tm:"PHI",pts:33.1,reb:10.2,ast:4.2,stl:1.0,blk:1.7,fg_pct:.530,fg3_pct:.330,ft_pct:.857,min:34.6}],
+  49: [{yr:2020,tm:"DAL",pts:28.8,reb:9.4,ast:8.8,stl:1.0,blk:0.3,fg_pct:.463,fg3_pct:.319,ft_pct:.756,min:33.5},
+       {yr:2022,tm:"DAL",pts:28.4,reb:9.1,ast:8.7,stl:1.2,blk:0.5,fg_pct:.455,fg3_pct:.354,ft_pct:.740,min:35.2},
+       {yr:2024,tm:"DAL",pts:33.9,reb:9.2,ast:9.8,stl:1.4,blk:0.5,fg_pct:.487,fg3_pct:.382,ft_pct:.786,min:37.5}],
+  50: [{yr:2016,tm:"POR",pts:27.0,reb:4.0,ast:6.8,stl:0.9,blk:0.3,fg_pct:.442,fg3_pct:.372,ft_pct:.892,min:35.9},
+       {yr:2021,tm:"POR",pts:28.8,reb:4.2,ast:7.5,stl:0.9,blk:0.2,fg_pct:.454,fg3_pct:.390,ft_pct:.928,min:37.0}],
+  51: [{yr:2014,tm:"CLE",pts:21.7,reb:3.3,ast:6.3,stl:1.6,blk:0.4,fg_pct:.469,fg3_pct:.397,ft_pct:.871,min:34.9},
+       {yr:2018,tm:"BOS",pts:24.4,reb:3.8,ast:5.1,stl:1.5,blk:0.3,fg_pct:.491,fg3_pct:.401,ft_pct:.911,min:33.4}],
+  56: [{yr:2019,tm:"MIN",pts:24.4,reb:12.4,ast:3.4,stl:0.9,blk:1.6,fg_pct:.526,fg3_pct:.400,ft_pct:.831,min:33.3},
+       {yr:2022,tm:"MIN",pts:24.6,reb:9.8,ast:3.6,stl:0.9,blk:0.8,fg_pct:.528,fg3_pct:.389,ft_pct:.833,min:34.3}],
+  57: [{yr:2022,tm:"PHX",pts:26.8,reb:5.0,ast:4.8,stl:0.9,blk:0.3,fg_pct:.466,fg3_pct:.380,ft_pct:.857,min:33.4},
+       {yr:2024,tm:"PHX",pts:27.1,reb:4.5,ast:6.9,stl:1.2,blk:0.4,fg_pct:.493,fg3_pct:.362,ft_pct:.883,min:36.4}],
+  58: [{yr:2020,tm:"ATL",pts:29.6,reb:4.3,ast:9.4,stl:0.9,blk:0.2,fg_pct:.437,fg3_pct:.362,ft_pct:.865,min:35.3},
+       {yr:2022,tm:"ATL",pts:28.4,reb:4.1,ast:9.7,stl:1.1,blk:0.2,fg_pct:.463,fg3_pct:.338,ft_pct:.896,min:36.7}],
+  61: [{yr:2021,tm:"BOS",pts:26.9,reb:8.0,ast:4.4,stl:1.2,blk:0.7,fg_pct:.455,fg3_pct:.354,ft_pct:.867,min:35.9},
+       {yr:2024,tm:"BOS",pts:26.9,reb:8.1,ast:4.9,stl:1.0,blk:0.6,fg_pct:.471,fg3_pct:.379,ft_pct:.853,min:35.2}],
+  66: [{yr:2024,tm:"SAS",pts:21.4,reb:10.6,ast:3.9,stl:0.9,blk:3.6,fg_pct:.483,fg3_pct:.322,ft_pct:.793,min:29.7}],
+  67: [{yr:2023,tm:"OKC",pts:30.1,reb:5.5,ast:6.2,stl:1.6,blk:0.9,fg_pct:.535,fg3_pct:.353,ft_pct:.874,min:34.5},
+       {yr:2024,tm:"OKC",pts:32.7,reb:5.4,ast:6.4,stl:2.0,blk:0.8,fg_pct:.516,fg3_pct:.363,ft_pct:.883,min:34.9}],
+  78: [{yr:2021,tm:"MIN",pts:24.8,reb:4.7,ast:4.5,stl:1.5,blk:0.5,fg_pct:.418,fg3_pct:.360,ft_pct:.786,min:32.6},
+       {yr:2024,tm:"MIN",pts:25.9,reb:5.4,ast:5.1,stl:1.3,blk:0.5,fg_pct:.460,fg3_pct:.373,ft_pct:.829,min:34.8}],
+  84: [{yr:1993,tm:"HOU",pts:26.1,reb:13.0,ast:3.5,stl:1.5,blk:3.1,fg_pct:.528,fg3_pct:.000,ft_pct:.694,min:37.4},
+       {yr:1994,tm:"HOU",pts:27.3,reb:11.9,ast:3.6,stl:1.6,blk:3.7,fg_pct:.528,fg3_pct:.000,ft_pct:.716,min:37.9}],
+  93: [{yr:1962,tm:"PHW",pts:50.4,reb:25.7,ast:2.4,stl:0,blk:0,fg_pct:.506,fg3_pct:.000,ft_pct:.613,min:48.5},
+       {yr:1967,tm:"PHI",pts:24.1,reb:24.2,ast:7.8,stl:0,blk:0,fg_pct:.683,fg3_pct:.000,ft_pct:.441,min:43.8}],
+  95: [{yr:1962,tm:"CIN",pts:30.8,reb:12.5,ast:11.4,stl:0,blk:0,fg_pct:.478,fg3_pct:.000,ft_pct:.780,min:44.3}],
+};
+
+// Stat display helpers
+const STAT_META = {
+  pts:    {label:"Points Per Game",      short:"PPG", fmt:v=>v.toFixed(1)},
+  reb:    {label:"Rebounds Per Game",     short:"RPG", fmt:v=>v.toFixed(1)},
+  ast:    {label:"Assists Per Game",      short:"APG", fmt:v=>v.toFixed(1)},
+  stl:    {label:"Steals Per Game",       short:"SPG", fmt:v=>v.toFixed(1)},
+  blk:    {label:"Blocks Per Game",       short:"BPG", fmt:v=>v.toFixed(1)},
+  fg_pct: {label:"Field Goal %",         short:"FG%", fmt:v=>(v*100).toFixed(1)+'%'},
+  fg3_pct:{label:"3-Point %",            short:"3P%", fmt:v=>(v*100).toFixed(1)+'%'},
+  ft_pct: {label:"Free Throw %",         short:"FT%", fmt:v=>(v*100).toFixed(1)+'%'},
+  min:    {label:"Minutes Per Game",     short:"MPG", fmt:v=>v.toFixed(1)},
+};
+function fmtStat(v,k) { return STAT_META[k]?.fmt(v) ?? v; }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function pickN(arr,n) { return [...arr].sort(()=>Math.random()-0.5).slice(0,n); }
+function rndYear(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
+function rndEra() {
+  const eras=[[1980,1989],[1984,1993],[1990,1999],[1995,2004],[2000,2009],[2005,2014],[2010,2019],[2015,2024]];
+  return pick(eras);
+}
+function yr2(y) { return String(y+1).slice(-2); }
+
+// Get best stat value for a player in a year range
+function getBestStat(playerId, statKey, ys, ye) {
+  const seasons = STATS[playerId] || [];
+  const inRange = seasons.filter(s => s.yr >= ys && s.yr <= ye);
+  if (!inRange.length) return null;
+  return Math.max(...inRange.map(s => s[statKey] ?? 0));
+}
+
+// Get stat value for specific year
+function getStatForYear(playerId, statKey, year) {
+  const seasons = STATS[playerId] || [];
+  const s = seasons.find(s => s.yr === year);
+  if (!s) return null;
+  return s[statKey] ?? null;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NBA TEAMS, DIVISIONS, POSITIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const NBA_TEAMS = [
+  {abbr:"ATL",city:"Atlanta",    name:"Hawks"},   {abbr:"BOS",city:"Boston",      name:"Celtics"},
+  {abbr:"BKN",city:"Brooklyn",   name:"Nets"},    {abbr:"CHA",city:"Charlotte",   name:"Hornets"},
+  {abbr:"CHI",city:"Chicago",    name:"Bulls"},   {abbr:"CLE",city:"Cleveland",   name:"Cavaliers"},
+  {abbr:"DAL",city:"Dallas",     name:"Mavericks"},{abbr:"DEN",city:"Denver",     name:"Nuggets"},
+  {abbr:"DET",city:"Detroit",    name:"Pistons"}, {abbr:"GSW",city:"Golden State",name:"Warriors"},
+  {abbr:"HOU",city:"Houston",    name:"Rockets"}, {abbr:"IND",city:"Indiana",     name:"Pacers"},
+  {abbr:"LAC",city:"LA",         name:"Clippers"},{abbr:"LAL",city:"Los Angeles", name:"Lakers"},
+  {abbr:"MEM",city:"Memphis",    name:"Grizzlies"},{abbr:"MIA",city:"Miami",      name:"Heat"},
+  {abbr:"MIL",city:"Milwaukee",  name:"Bucks"},   {abbr:"MIN",city:"Minnesota",   name:"Timberwolves"},
+  {abbr:"NOP",city:"New Orleans",name:"Pelicans"},{abbr:"NYK",city:"New York",    name:"Knicks"},
+  {abbr:"OKC",city:"Oklahoma City",name:"Thunder"},{abbr:"ORL",city:"Orlando",   name:"Magic"},
+  {abbr:"PHI",city:"Philadelphia",name:"76ers"},  {abbr:"PHX",city:"Phoenix",     name:"Suns"},
+  {abbr:"POR",city:"Portland",   name:"Trail Blazers"},{abbr:"SAC",city:"Sacramento",name:"Kings"},
+  {abbr:"SAS",city:"San Antonio",name:"Spurs"},   {abbr:"TOR",city:"Toronto",     name:"Raptors"},
+  {abbr:"UTA",city:"Utah",       name:"Jazz"},    {abbr:"WAS",city:"Washington",  name:"Wizards"},
+];
+
+const DIVISIONS = [
+  {name:"Atlantic",   teams:["BOS","BKN","NYK","PHI","TOR"]},
+  {name:"Central",    teams:["CHI","CLE","DET","IND","MIL"]},
+  {name:"Southeast",  teams:["ATL","CHA","MIA","ORL","WAS"]},
+  {name:"Northwest",  teams:["DEN","MIN","OKC","POR","UTA"]},
+  {name:"Pacific",    teams:["GSW","LAC","LAL","PHX","SAC"]},
+  {name:"Southwest",  teams:["DAL","HOU","MEM","NOP","SAS"]},
+];
+
+const INTL_COUNTRIES = [
+  "Germany","France","Spain","Serbia","Croatia","Argentina",
+  "Brazil","Slovenia","Greece","Australia","Canada","Nigeria",
+  "Cameroon","Latvia","Lithuania","Turkey","China","Montenegro",
+  "Dominican Republic","Sudan",
+];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CATEGORY TEMPLATES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const TEMPLATES = [
+  // ── TEAM BASED
+  { emoji:"🏟️", tagClass:"chip-team", bgClass:"bg-team", tagLabel:"TEAM",
+    gen() {
+      const team = pick(NBA_TEAMS);
+      const [ys,ye] = rndEra();
+      return {
+        title: `Played for the ${team.city} ${team.name}`,
+        note: `Any player who appeared for ${team.abbr} between ${ys}–${ye}. Pick any season in that range.`,
+        ys, ye,
+        qualify: p => p.teams.includes(team.abbr),
+      };
+    }
+  },
+  { emoji:"🗺️", tagClass:"chip-team", bgClass:"bg-team", tagLabel:"DIVISION",
+    gen() {
+      const div = pick(DIVISIONS);
+      const [ys,ye] = rndEra();
+      return {
+        title: `${div.name} Division player`,
+        note: `Pick any player from the ${div.name} Division (${div.teams.join(", ")}) between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => p.teams.some(t => div.teams.includes(t)),
+      };
+    }
+  },
+  { emoji:"🔀", tagClass:"chip-team", bgClass:"bg-team", tagLabel:"MULTI-TEAM",
+    gen() {
+      const teams = pickN(NBA_TEAMS, pick([2,3]));
+      const [ys,ye] = rndEra();
+      const abbrs = teams.map(t=>t.abbr);
+      return {
+        title: `Played for ${teams.map(t=>t.name).join(" or ")}`,
+        note: `Pick any player who played for ${abbrs.join(", ")} between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => abbrs.some(a => p.teams.includes(a)),
+      };
+    }
+  },
+  // ── POSITION
+  { emoji:"🎯", tagClass:"chip-pos", bgClass:"bg-pos", tagLabel:"POSITION",
+    gen() {
+      const positions = [
+        {label:"Point Guard",    codes:["PG","G"]},
+        {label:"Shooting Guard", codes:["SG","G"]},
+        {label:"Small Forward",  codes:["SF","F"]},
+        {label:"Power Forward",  codes:["PF","F"]},
+        {label:"Center",         codes:["C"]},
+      ];
+      const pos = pick(positions);
+      const [ys,ye] = rndEra();
+      return {
+        title: `${pos.label} position`,
+        note: `Pick any ${pos.label} who played between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => pos.codes.includes(p.pos),
+      };
+    }
+  },
+  // ── DRAFT
+  { emoji:"📋", tagClass:"chip-draft", bgClass:"bg-draft", tagLabel:"DRAFT ERA",
+    gen() {
+      const start = pick([1979,1984,1988,1992,1996,2000,2003,2006,2009,2012,2015,2018]);
+      const end = start + 4;
+      return {
+        title: `Drafted ${start}–${end}`,
+        note: `Pick any player drafted between ${start} and ${end}. Choose any season of their career.`,
+        ys: start+1, ye: end+18,
+        qualify: p => p.drafted >= start && p.drafted <= end,
+      };
+    }
+  },
+  { emoji:"🎪", tagClass:"chip-draft", bgClass:"bg-draft", tagLabel:"TOP PICK",
+    gen() {
+      const slot = pick([1,2,3,5]);
+      const [ys,ye] = rndEra();
+      const topPickIds = [38,39,40,46,47,48,49,67,59,60,78,70,71,84,93,20,16,30,42,43,66];
+      return {
+        title: `Top-${slot} overall draft pick`,
+        note: `Pick a player selected in the top ${slot} of the draft. Any season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: () => true, // honor system — players self-select known top picks
+      };
+    }
+  },
+  // ── ERA / DYNASTY
+  { emoji:"👑", tagClass:"chip-era", bgClass:"bg-era", tagLabel:"DYNASTY",
+    gen() {
+      const dynasties = [
+        {name:"Showtime Lakers era",         ys:1982,ye:1991},
+        {name:"Bad Boy Pistons era",         ys:1987,ye:1992},
+        {name:"Jordan-era Bulls",            ys:1991,ye:1998},
+        {name:"Kobe–Shaq Lakers peak",       ys:1999,ye:2004},
+        {name:"Spurs dynasty",               ys:1999,ye:2014},
+        {name:"LeBron era Heat",             ys:2010,ye:2014},
+        {name:"Warriors dynasty",            ys:2015,ye:2022},
+        {name:"Giannis–Bucks era",           ys:2017,ye:2023},
+        {name:"Jokic–Nuggets era",           ys:2019,ye:2024},
+      ];
+      const d = pick(dynasties);
+      return {
+        title: `Active during the ${d.name}`,
+        note: `Pick any player with a season between ${d.ys}–${d.ye}.`,
+        ys:d.ys, ye:d.ye,
+        qualify: () => true,
+      };
+    }
+  },
+  { emoji:"🕰️", tagClass:"chip-era", bgClass:"bg-era", tagLabel:"ICONIC YEAR",
+    gen() {
+      const iconicYears = [1986,1987,1992,1996,1997,2000,2003,2006,2008,2010,2012,2014,2016,2017,2019,2021,2023];
+      const yr = pick(iconicYears);
+      return {
+        title: `Career peak in ${yr}–${yr2(yr)}`,
+        note: `Pick a player who peaked (or had a standout season) in ${yr}–${yr2(yr)}. Select that season.`,
+        ys:yr, ye:yr, locked:true, lockedYear:yr,
+        qualify: () => true,
+      };
+    }
+  },
+  // ── STAT CHALLENGES
+  { emoji:"🔥", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"SCORER",
+    gen() {
+      const [ys,ye] = rndEra();
+      const threshold = pick([20,22,25,27,30]);
+      return {
+        title: `Averaged ${threshold}+ PPG in a season`,
+        note: `Find a player who dropped ${threshold}+ points per game in any season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => {
+          const seaons = STATS[p.id]||[];
+          return seaons.filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.pts>=threshold);
+        },
+      };
+    }
+  },
+  { emoji:"📈", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"REBOUNDER",
+    gen() {
+      const [ys,ye] = rndEra();
+      const t = pick([8,9,10,12]);
+      return {
+        title: `Averaged ${t}+ RPG in a season`,
+        note: `Crash the boards! Pick a player who averaged ${t}+ rebounds per game between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => {
+          return (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.reb>=t);
+        },
+      };
+    }
+  },
+  { emoji:"🎩", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"PLAYMAKER",
+    gen() {
+      const [ys,ye] = rndEra();
+      const t = pick([7,8,9,10,11]);
+      return {
+        title: `Averaged ${t}+ APG in a season`,
+        note: `Elite floor general! Pick a player averaging ${t}+ assists per game between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.ast>=t),
+      };
+    }
+  },
+  { emoji:"🛡️", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"DEFENDER",
+    gen() {
+      const [ys,ye] = rndEra();
+      return {
+        title: `1.5+ STL and 1.5+ BLK per game (same season)`,
+        note: `Two-way lockdown! Pick a player who averaged 1.5+ steals AND 1.5+ blocks in the same season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.stl>=1.5&&s.blk>=1.5),
+      };
+    }
+  },
+  { emoji:"🎯", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"EFFICIENCY",
+    gen() {
+      const [ys,ye] = rndEra();
+      const t = pick([.50,.52,.54,.56,.58]);
+      return {
+        title: `Shot ${(t*100).toFixed(0)}%+ from the field`,
+        note: `Efficient bucket getter! Pick a player who shot ${(t*100).toFixed(0)}%+ FG in any season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.fg_pct>=t),
+      };
+    }
+  },
+  { emoji:"🌈", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"3PT SNIPER",
+    gen() {
+      const [ys,ye] = [rndYear(1993,2015), 0];
+      const ye2 = Math.min(ys+rndYear(4,10),2024);
+      const t = pick([.38,.39,.40,.42,.44]);
+      return {
+        title: `Shot ${(t*100).toFixed(0)}%+ from three in a season`,
+        note: `Lights out from downtown. Pick a player who shot ${(t*100).toFixed(0)}%+ from three between ${ys}–${ye2}.`,
+        ys, ye:ye2,
+        qualify: p => (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye2).some(s=>s.fg3_pct>=t),
+      };
+    }
+  },
+  { emoji:"⏱️", tagClass:"chip-stat", bgClass:"bg-stat", tagLabel:"WORKHORSE",
+    gen() {
+      const [ys,ye] = rndEra();
+      const t = pick([36,38,40,42]);
+      return {
+        title: `Played ${t}+ MPG in a season`,
+        note: `Iron man! Pick a player who averaged ${t}+ minutes per game in any season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => (STATS[p.id]||[]).filter(s=>s.yr>=ys&&s.yr<=ye).some(s=>s.min>=t),
+      };
+    }
+  },
+  // ── MISC
+  { emoji:"🌍", tagClass:"chip-misc", bgClass:"bg-misc", tagLabel:"INTERNATIONAL",
+    gen() {
+      const [ys,ye] = rndEra();
+      const country = pick(INTL_COUNTRIES.filter(c => PLAYERS.some(p => p.country === c)));
+      return {
+        title: `International player from ${country}`,
+        note: `Pick a player born in ${country} who played in the NBA between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => p.intl && p.country === country,
+      };
+    }
+  },
+  { emoji:"🌎", tagClass:"chip-misc", bgClass:"bg-misc", tagLabel:"INTERNATIONAL",
+    gen() {
+      const [ys,ye] = rndEra();
+      return {
+        title: `International player (born outside USA)`,
+        note: `Pick any player born outside the United States who played between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => p.intl,
+      };
+    }
+  },
+  { emoji:"🏆", tagClass:"chip-misc", bgClass:"bg-misc", tagLabel:"CHAMPION ERA",
+    gen() {
+      const [ys,ye] = rndEra();
+      const champTeams = ["CHI","LAL","SAS","MIA","GSW","CLE","TOR","DEN","MIL","DAL","BOS","DET"];
+      const team = pick(champTeams);
+      const tm = NBA_TEAMS.find(t=>t.abbr===team);
+      return {
+        title: `${tm?.city} ${tm?.name} — championship window`,
+        note: `Pick any ${tm?.city} ${tm?.name} player between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => p.teams.includes(team),
+      };
+    }
+  },
+  { emoji:"👴", tagClass:"chip-misc", bgClass:"bg-misc", tagLabel:"VETERAN",
+    gen() {
+      const [ys,ye] = rndEra();
+      return {
+        title: `Played deep into their 30s (veteran longevity)`,
+        note: `Pick a player who was still productive well into their 30s. Any season between ${ys}–${ye}.`,
+        ys, ye,
+        qualify: p => (ye - p.drafted) >= 15,
+      };
+    }
+  },
+  { emoji:"🚀", tagClass:"chip-draft", bgClass:"bg-draft", tagLabel:"ROOKIE",
+    gen() {
+      const [ys,ye] = rndEra();
+      return {
+        title: `Rookie season between ${ys}–${ye}`,
+        note: `Pick a player whose NBA debut was between ${ys}–${ye}. Select that rookie season.`,
+        ys, ye,
+        qualify: p => p.drafted+1 >= ys && p.drafted+1 <= ye,
+      };
+    }
+  },
+];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// GAME STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let currentGame = null;
+let picks = {};
+let globalLB = {};
+let gameStats = {total:0, games:0, best:null};
+let roundNum = 0;
+let acTimers = {};
+let selectedPlayer = {};
+
+const STAT_POOL = Object.keys(STAT_META);
+
+function generateGame() {
+  const statKey = pick(STAT_POOL);
+  const shuffled = [...TEMPLATES].sort(()=>Math.random()-0.5);
+
+  // Make sure categories don't all have the same tag
+  const chosen = [];
+  const usedTags = [];
+  for (const t of shuffled) {
+    if (chosen.length >= 5) break;
+    const cfg = t.gen();
+    chosen.push({...cfg, emoji:t.emoji, tagClass:t.tagClass, bgClass:t.bgClass, tagLabel:t.tagLabel});
+    usedTags.push(t.tagLabel);
+  }
+
+  currentGame = {statKey, stat: STAT_META[statKey], categories: chosen};
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NEW GAME
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function newGame() {
+  roundNum++;
+  picks = {};
+  selectedPlayer = {};
+  globalLB = {};
+
+  const btn = document.getElementById('newBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  document.getElementById('genOverlay').classList.add('show');
+  document.getElementById('genSub').textContent = 'Shuffling categories…';
+
+  await new Promise(r => setTimeout(r, 700));
+  generateGame();
+
+  document.getElementById('genOverlay').classList.remove('show');
+  btn.classList.remove('loading'); btn.disabled = false;
+
+  renderGame();
+}
+
+function renderGame() {
+  const g = currentGame;
+  document.getElementById('targetDisp').textContent = g.stat.label;
+  document.getElementById('roundTag').textContent = 'Round ' + roundNum;
+  document.getElementById('gameScreen').style.display = 'block';
+  document.getElementById('revealScreen').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // Progress bar dots
+  document.getElementById('progDots').innerHTML =
+    g.categories.map((_,i) => `<div class="pdot ${i===0?'active':''}" id="pd_${i}"></div>`).join('');
+
+  // Category cards
+  document.getElementById('catStack').innerHTML = g.categories.map((cat,i) => buildCard(cat,i)).join('');
+
+  openCard(0);
+}
+
+function buildCard(cat, i) {
+  const ys = cat.ys, ye = cat.ye;
+  let yearBlock = '';
+  if (cat.locked) {
+    yearBlock = `<div class="yr-row"><span class="yr-lbl">Season:</span>
+      <span style="font-size:0.95rem;font-weight:800;color:var(--orange)">${cat.lockedYear}–${yr2(cat.lockedYear)}</span>
+      <span style="font-size:0.7rem;color:var(--muted2);font-weight:600">(fixed)</span></div>`;
+  } else {
+    let opts = '';
+    for (let y=ys; y<=Math.min(ye,2024); y++) opts += `<option value="${y}">${y}–${yr2(y)}</option>`;
+    yearBlock = `<div class="yr-row">
+      <span class="yr-lbl">Season:</span>
+      <select class="yr-sel" id="yr_${i}">${opts}</select>
+    </div>`;
+  }
+
+  return `
+    <div class="cat-card" id="cc_${i}">
+      <div class="cat-hdr" onclick="toggleCard(${i})">
+        <div class="cat-badge ${cat.bgClass}" style="font-size:1.25rem">${cat.emoji}</div>
+        <div class="cat-info">
+          <div class="cat-title">${cat.title}</div>
+          <span class="cat-chip ${cat.tagClass}">${cat.tagLabel}</span>
+        </div>
+        <div class="cat-right" id="cpd_${i}">
+          <div class="cpick-name" style="color:var(--muted2)">—</div>
+          <div class="cpick-sub">No pick yet</div>
+        </div>
+        <div class="chevron">⌄</div>
+      </div>
+      <div class="cat-body" id="cb_${i}">
+        <div class="cat-note">📋 ${cat.note}</div>
+        ${yearBlock}
+        <div class="pi-wrap">
+          <input class="pi" id="pi_${i}" type="text" placeholder="Search any NBA player…"
+            autocomplete="off" oninput="onInput(${i})" onkeydown="if(event.key==='Enter')lockPick(${i})">
+          <div class="acd" id="acd_${i}"></div>
+        </div>
+        <div class="vm" id="vm_${i}"></div>
+        <button class="lock-btn" id="lb_${i}" onclick="lockPick(${i})" disabled>🔒 Lock In Pick</button>
+      </div>
+    </div>`;
+}
+
+function toggleCard(i) {
+  const cc = document.getElementById(`cc_${i}`);
+  if (cc.classList.contains('locked')) return;
+  const was = cc.classList.contains('open');
+  document.querySelectorAll('.cat-card:not(.locked)').forEach(c => c.classList.remove('open'));
+  if (!was) { cc.classList.add('open'); setYrDefault(i); setTimeout(()=>document.getElementById(`pi_${i}`)?.focus(),80); }
+}
+
+function openCard(i) {
+  document.querySelectorAll('.cat-card:not(.locked)').forEach(c => c.classList.remove('open'));
+  const cc = document.getElementById(`cc_${i}`);
+  if (cc) { cc.classList.add('open'); setYrDefault(i); setTimeout(()=>document.getElementById(`pi_${i}`)?.focus(),80); }
+}
+
+function setYrDefault(i) {
+  const cat = currentGame?.categories[i];
+  if (!cat || cat.locked) return;
+  const sel = document.getElementById(`yr_${i}`);
+  if (sel) sel.value = Math.min(cat.ye, 2024);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PLAYER SEARCH (local DB)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function onInput(i) {
+  const q = document.getElementById(`pi_${i}`).value.trim().toLowerCase();
+  document.getElementById(`lb_${i}`).disabled = true;
+  clrMsg(i);
+  selectedPlayer[i] = null;
+  const drop = document.getElementById(`acd_${i}`);
+
+  if (q.length < 2) { drop.classList.remove('open'); return; }
+
+  const matches = PLAYERS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 10);
+
+  if (!matches.length) {
+    drop.innerHTML = `<div class="acm">No player found matching "${q}"</div>`;
+    drop.classList.add('open'); return;
+  }
+
+  drop.innerHTML = matches.map(p =>
+    `<div class="aci" onclick="selP(${i},${p.id})">
+      <div class="ain">${p.name}</div>
+      <div class="aim">${p.pos} · ${p.teams.slice(-1)[0]}</div>
+    </div>`
+  ).join('');
+  drop.classList.add('open');
+}
+
+function selP(i, id) {
+  const p = PLAYERS.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById(`pi_${i}`).value = p.name;
+  selectedPlayer[i] = p;
+  document.getElementById(`acd_${i}`).classList.remove('open');
+  document.getElementById(`lb_${i}`).disabled = false;
+  clrMsg(i);
+}
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.pi-wrap')) document.querySelectorAll('.acd').forEach(d=>d.classList.remove('open'));
+});
+
+function clrMsg(i) { const v=document.getElementById(`vm_${i}`); v.className='vm'; v.textContent=''; }
+function setMsg(i,msg,type) { const v=document.getElementById(`vm_${i}`); v.className='vm '+type; v.textContent=msg; }
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOCK PICK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function lockPick(i) {
+  const p = selectedPlayer[i];
+  if (!p) { setMsg(i,'Select a player from the list first.','err'); return; }
+  const cat = currentGame.categories[i];
+  const year = cat.locked ? cat.lockedYear : parseInt(document.getElementById(`yr_${i}`).value);
+  const sk = currentGame.statKey;
+
+  // Get stat
+  const sv = getStatForYear(p.id, sk, year);
+
+  if (sv === null) {
+    // Try to give a helpful message
+    const seasons = STATS[p.id]||[];
+    if (!seasons.length) {
+      setMsg(i, `⚠️ No season stats on file for ${p.name}. Try a different player or season.`, 'err');
+    } else {
+      const yrs = seasons.map(s=>s.yr);
+      setMsg(i, `⚠️ No ${year}–${yr2(year)} stats for ${p.name}. Stats available for: ${yrs.map(y=>y+'–'+yr2(y)).join(', ')}`, 'err');
+    }
+    return;
+  }
+
+  picks[i] = { player:p, year, stat:sv };
+
+  // Update display
+  document.getElementById(`cpd_${i}`).innerHTML = `
+    <div class="cpick-name">${p.name}</div>
+    <div class="cpick-sub">${year}–${yr2(year)} · ${fmtStat(sv,sk)} ${currentGame.stat.short}</div>`;
+
+  // Lock card
+  const cc = document.getElementById(`cc_${i}`);
+  cc.classList.remove('open'); cc.classList.add('locked');
+  const btn = document.getElementById(`lb_${i}`);
+  btn.innerHTML = '✅ Locked!'; btn.disabled = true;
+
+  // Progress dot
+  const dot = document.getElementById(`pd_${i}`);
+  if (dot) dot.classList.replace('active','done') || dot.classList.add('done');
+  document.querySelectorAll('.pdot').forEach((d,idx) => {
+    if (idx < i) d.classList.add('done');
+  });
+
+  // Update leaderboard
+  if (!globalLB[i]) globalLB[i] = [];
+  const dup = globalLB[i].some(e=>e.name===p.name&&e.year===year);
+  if (!dup) { globalLB[i].push({name:p.name,stat:sv,year}); globalLB[i].sort((a,b)=>b.stat-a.stat); }
+
+  const allDone = currentGame.categories.every((_,idx)=>picks[idx]);
+  if (allDone) setTimeout(showResults, 500);
+  else {
+    const next = currentGame.categories.findIndex((_,idx)=>!picks[idx]);
+    if (next>=0) setTimeout(()=>openCard(next), 250);
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RESULTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const PTS = [100,75,50,25,10];
+function rankPts(rank) { if (rank===null) return 0; return PTS[rank]??10; }
+
+function showResults() {
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('revealScreen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  let total = 0;
+  const g = currentGame;
+  const sk = g.statKey;
+  const results = g.categories.map((cat,i) => {
+    const pk = picks[i];
+    const lb = (globalLB[i]||[]).slice();
+    let rank = null;
+    if (pk) {
+      rank = lb.findIndex(e=>e.name===pk.player.name&&e.year===pk.year);
+      if (rank<0) rank=null;
+    }
+    const pts = rankPts(rank);
+    total += pts;
+    return {cat, pk, lb, rank, pts};
+  });
+
+  gameStats.total += total;
+  gameStats.games++;
+  if (gameStats.best===null||total>gameStats.best) gameStats.best=total;
+  document.getElementById('dTotal').textContent = gameStats.total;
+  document.getElementById('dGames').textContent = gameStats.games;
+  document.getElementById('dBest').textContent = gameStats.best??'—';
+  document.getElementById('rvScore').textContent = total;
+
+  const stack = document.getElementById('resultStack');
+  stack.innerHTML = '';
+
+  results.forEach((rd,i) => {
+    const pc = rd.pts===100?'p100':rd.pts===75?'p75':rd.pts===50?'p50':rd.pts===25?'p25':rd.pts>=10?'p10':'p0';
+    const sv = rd.pk ? fmtStat(rd.pk.stat, sk) : '—';
+    const rkTxt = rd.rank!==null ? `#${rd.rank+1} on board` : 'Not on board yet';
+
+    let lbHtml = rd.lb.slice(0,8).map((e,idx) => {
+      const isYou = rd.pk && e.name===rd.pk.player.name && e.year===rd.pk.year;
+      const rkCls = idx===0?'gold':idx===1?'silver':idx===2?'bronze':'';
+      return `<div class="lb-r ${isYou?'you':''}">
+        <div class="lb-rk ${rkCls}">${idx+1}</div>
+        <div class="lb-pname">${e.name}</div>
+        ${isYou?'<div class="you-badge">YOU</div>':''}
+        <div class="lb-yr-s">${e.year}–${yr2(e.year)}</div>
+        <div class="lb-sv">${fmtStat(e.stat,sk)}</div>
+      </div>`;
+    }).join('');
+
+    if (rd.pk && rd.rank!==null && rd.rank>=8) {
+      lbHtml += `<div style="text-align:center;padding:2px 0;font-size:0.65rem;color:var(--muted2)">···</div>
+      <div class="lb-r you">
+        <div class="lb-rk">${rd.rank+1}</div><div class="lb-pname">${rd.pk.player.name}</div>
+        <div class="you-badge">YOU</div>
+        <div class="lb-yr-s">${rd.pk.year}–${yr2(rd.pk.year)}</div>
+        <div class="lb-sv">${sv}</div>
+      </div>`;
+    }
+
+    stack.innerHTML += `
+      <div class="rc" style="animation-delay:${i*90}ms">
+        <div class="rc-hdr">
+          <div class="rc-badge ${rd.cat.bgClass}">${rd.cat.emoji}</div>
+          <div class="rc-title">${rd.cat.title}</div>
+          <div class="pts-pill ${pc}">+${rd.pts}</div>
+        </div>
+        ${rd.pk ? `
+        <div class="yp">
+          <div class="yp-lbl">Your Pick</div>
+          <div class="yp-name">${rd.pk.player.name}</div>
+          <div class="yp-yr">${rd.pk.year}–${yr2(rd.pk.year)}</div>
+          <div class="yp-val">${sv} ${g.stat.short}</div>
+          <div class="yp-rank">${rkTxt}</div>
+        </div>` : `<div style="padding:10px 18px;font-size:0.78rem;color:var(--red);font-weight:700">No pick made</div>`}
+        <div class="lb-wrap">
+          <div class="lb-hdr"><span>${g.stat.label}</span><span style="font-style:italic;font-size:0.6rem">board grows with plays</span></div>
+          ${lbHtml||'<div class="lb-empty">Play more rounds to build the leaderboard!</div>'}
+          ${rd.lb.length<=1?'<div class="lb-grow">💡 Each game adds picks to the ranking — the more you play, the richer the leaderboard gets!</div>':''}
+        </div>
+      </div>`;
+  });
+}
+
+window.onload = () => newGame();
+</script>
+</body>
+</html>
